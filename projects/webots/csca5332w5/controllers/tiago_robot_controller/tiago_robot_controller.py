@@ -37,7 +37,7 @@ robot = Supervisor()
 # Get the time step of the current world.
 timestep = int(robot.getBasicTimeStep())
 
-# actuators
+# Actuators
 motor_left = robot.getDevice('wheel_left_joint')
 motor_right = robot.getDevice('wheel_right_joint')
 
@@ -46,7 +46,7 @@ motor_right.setPosition(float('inf'))
 motor_left.setVelocity(0.0)
 motor_right.setVelocity(0.0)
 
-# speed limits (likely equal)
+# Speed limits (likely equal)
 MAX_SPEED_L = motor_left.getMaxVelocity()
 MAX_SPEED_R = motor_right.getMaxVelocity()
 
@@ -165,7 +165,7 @@ while robot.step(timestep) != -1:
     if alpha < -np.pi:
         alpha += 2*np.pi
 
-    # if the waypoint already very close
+    # If the waypoint already very close
     if rho < 0.3:
         index += index_dir
         if index >= len(WP):
@@ -176,7 +176,7 @@ while robot.step(timestep) != -1:
             break
             
         else:
-            marker.setSFVec3f([*WP[index],0.05])
+            marker.setSFVec3f([*WP[index], 0.05])
             marker_node.resetPhysics()
     
     # A simple P-controller
