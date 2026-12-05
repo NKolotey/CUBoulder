@@ -185,7 +185,7 @@ while robot.step(timestep) != -1:
     rightwheel = p1*alpha + p2*rho
         
     leftwheel = np.clip(leftwheel, -MAX_SPEED_L, MAX_SPEED_L)
-    rightwheel = np.clip(rightwheel, -MAX_SPEED_L, MAX_SPEED_R)
+    rightwheel = np.clip(rightwheel, -MAX_SPEED_R, MAX_SPEED_R)
     
     motor_left.setVelocity(leftwheel)
     motor_right.setVelocity(rightwheel)
