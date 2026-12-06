@@ -18,10 +18,10 @@ class Planning(py_trees.behaviour.Behaviour):
 
     def initialise(self):
         self.cspace = np.load('cspace.npy')
-        print("Planning is initialized, map is loaded")
+        print("Planning is initialised, map is loaded")
 
     def update(self):
-        # x, y of the robot (in world coordingates)
+        # x, y of the robot (in world coordinates)
         xwr, ywr = self.gps.getValues()[:2]
 
         origin = self.world2map(xwr, ywr)
@@ -34,16 +34,30 @@ class Planning(py_trees.behaviour.Behaviour):
         G = {}
         G[tuple(origin)] = None
 
+        # This is a simple RRT implementation with no enhancements like smoothing or whatever.
+        # As soon as the goal is reached it just back-tracks the path to the root (origin).
+        #
+        # I STRONGLY DISAGREE with this sentence in "Introduction to RRT" reading (Module 2):
+        #
+        # >  While RRT can construct a graph without relying on a grid map, finding the shortest
+        # >  path in the RRT graph still requires a path planning algorithm such as Dijkstra or A*.
+        # >  These algorithms use the graph constructed by the RRT to find the shortest path
+        # >  between the start and goal configurations, taking into account any constraints or
+        # >  obstacles in the environment.
+        #
+        # RRT is a tree rooted at the source node and having the destination node as a leaf.
+        # There is no meaningful reason to run Dijkstra or A* over the TREE structure - it won't
+        # find any OTHER shorter path just because there is only ONE path connecting any two points.
+
         while tuple(q_goal) not in G:
 
             if (len(G) > MAX_NODES):
-                print("Couldn't find any route connecting {origin} to {q_goal} after probing {MAX_NODES} nodes")
+                print(f"Couldn't find any route connecting {origin} to {q_goal} after probing {len(G)} nodes")
                 return py_trees.common.Status.FAILURE
-            
-            # TODO: Addd limit of no more than 1000 points here in planning
 
             q_rand = q_goal if np.random.random() < P else np.random.randint(self.cspace.shape)
 
+            # Finds the closest node q_near and makes q_new no farther than DELTA from it
             q_near = min(G, key=lambda q: dist(q, q_rand))
             d = dist(q_near, q_rand)
             scale = DELTA / max(DELTA, d)
@@ -66,7 +80,7 @@ class Planning(py_trees.behaviour.Behaviour):
             if parent is not None:
                 self.display.drawLine(node[0], node[1], parent[0], parent[1])
 
-        # Backtrack goal to the origin
+        # Backtrack from the goal to the origin
         q = tuple(q_goal)
         root = tuple(origin)
         path = [q]
@@ -75,6 +89,7 @@ class Planning(py_trees.behaviour.Behaviour):
             q = G[q]
             path.append(q)
 
+        # The planned route in blue
         self.display.setColor(0x0000FF)
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             self.display.drawLine(x1, y1, x2, y2)

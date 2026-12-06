@@ -27,11 +27,11 @@ class Mapping(py_trees.behaviour.Behaviour):
     def update(self):
         self.hasrun = True
 
-        # x, y of the robot (in world coordingates)
+        # x, y of the robot (in world coordinates)
         xwr, ywr = self.gps.getValues()[:2]
         theta = np.arctan2(*self.compass.getValues()[:2])
 
-        # x, y of the lidar slot (in world coordingates)
+        # x, y of the lidar slot (in world coordinates)
         xws = xwr + 0.203*np.cos(theta)
         yws = ywr + 0.203*np.sin(theta)
 
@@ -41,7 +41,7 @@ class Mapping(py_trees.behaviour.Behaviour):
         angles = self.lidar_angles[80:-80]
         ranges[ranges == np.inf] = 100
 
-        # Translation matrix
+        # Transformation matrix
         w_T_r = np.array([
             [np.cos(theta), -np.sin(theta), xws],
             [np.sin(theta), np.cos(theta),  yws],

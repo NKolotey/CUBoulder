@@ -1,4 +1,25 @@
-"""mapping_navigation_bt controller."""
+"""
+This is a starter script of the controller for "Mapping and Navigation with BTs" lab of CSCA 5342 Module 3.
+
+If the configuration space map doesn't yet exist, the robot will first circle clockwise
+and counterclockwise around the table to recognise and map obstacles. As soon as the mapping is done it
+advances to planning and navigation stages to reach points (-1.46, -3.12) and (0.88, 0.09).
+
+In planning it runs a simple RRT algorithm to find a path (array of [x,y] waypoints). In navigation it
+runs a simple P-controller with angular velocity clipping tweaks.
+
+If you want to alter something to observe changes I would suggest starting with tweaking these constants
+in planning.py
+
+        P = 0.1
+        DELTA = 50.0
+
+Or placing the robot at any different starting position.
+Or changing the seed value in np.random.seed(42) before the main loop
+
+This picture should give you some ideas of what to expect if everything succeeds, nothing crashes
+https://github.com/NKolotey/CUBoulder/blob/main/projects/webots/csca5342w3.png
+"""
 
 from os.path import exists
 
@@ -21,8 +42,8 @@ robot = Supervisor()
 timestep = int(robot.getBasicTimeStep())
 
 # Here I'm initializing some objects, in the behavior classes I'm expecting them
-# all to be already initilized. Although there is no need to save them into
-# blackboard dictionary since thy all can accessed via the robot instance
+# all to be already initialised. Although there is no need to save them into
+# blackboard dictionary since they can all be accessed via the robot instance
 
 # Actuators
 motor_left = robot.getDevice('wheel_left_joint')
@@ -58,8 +79,8 @@ WP = [
 WP += WP[-2::-1]
 
 # Probabilistic world map stores floating point values between 0.0 and 1.0
-# meaning the probability of a particular point to be have an obstacle. 
-# as soon as something is observed at a potricular location, probability of the
+# meaning probability that a particular cell contains an obstacle. 
+# as soon as something is observed at a particular location, probability of the
 # corresponding cell is changed as
 #
 #     stored_value = 0.99 * stored_value + 0.01 * new_value
@@ -87,7 +108,7 @@ class DoesMapExist(py_trees.behaviour.Behaviour):
             print("Map already exists")
             return py_trees.common.Status.SUCCESS
         else:
-            print("Map doens not exist")
+            print("Map does not exist")
             return py_trees.common.Status.FAILURE
 
 
@@ -118,12 +139,12 @@ tree = Sequence("Main", memory=True, children=[
     ]),
     Planning("compute path to lower left corner", blackboard, (-1.46, -3.12)),
     Navigation("move to lower left corner", blackboard),
-    Planning("compute patch to sink", blackboard, (0.88, 0.09)),
+    Planning("compute path to sink", blackboard, (0.88, 0.09)),
     Navigation("move to sink", blackboard)
 ])
 tree.setup_with_descendants()
 
-# To make everything reproducible
+# Make numpy randomness reproducible
 np.random.seed(42)
 
 # Main loop:

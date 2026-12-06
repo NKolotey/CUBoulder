@@ -26,10 +26,10 @@ class Navigation(py_trees.behaviour.Behaviour):
         self.WP = self.blackboard.read('waypoints')
         self.index = 0
 
-        print(f"Navigation is initialized, {len(self.WP)} waypoints to visit")
+        print(f"Navigation is initialised, {len(self.WP)} waypoints to visit")
 
     def update(self):
-        # x, y of the robot (in world coordingates)
+        # x, y of the robot (in world coordinates)
         xwr, ywr = self.gps.getValues()[:2]
         theta = np.arctan2(*self.compass.getValues()[:2])
 
@@ -39,18 +39,18 @@ class Navigation(py_trees.behaviour.Behaviour):
         self.display.drawPixel(px, py)
 
         # rho is the distance to the next waypoint
-        # alpha is the remainin angle to turn
+        # alpha is the remaining angle to turn
         rho = np.sqrt((xwr - self.WP[self.index][0])**2 + (ywr - self.WP[self.index][1])**2)
         alpha = np.arctan2(self.WP[self.index][1] - ywr, self.WP[self.index][0] - xwr) - theta
 
-        # Ensure alpha in in [-pi..pi] range
+        # Ensure alpha is in [-pi..pi] range
         if alpha > np.pi:
             alpha -= 2*np.pi
             
         if alpha < -np.pi:
             alpha += 2*np.pi
 
-        # If the waypoint already very close
+        # If the waypoint is already very close
         if rho < 0.3:
             self.index += 1
 
@@ -68,9 +68,9 @@ class Navigation(py_trees.behaviour.Behaviour):
         rightwheel = p1*alpha + p2*rho
 
         leftwheel = np.clip(leftwheel, -self.MAX_SPEED_L, self.MAX_SPEED_L)
-        rightwheel = np.clip(rightwheel, -self.MAX_SPEED_L, self.MAX_SPEED_R)
+        rightwheel = np.clip(rightwheel, -self.MAX_SPEED_R, self.MAX_SPEED_R)
         
-        # Suppress agressive spinning
+        # Suppress aggressive spinning
         difference = abs(leftwheel - rightwheel)
         threshold = (self.MAX_SPEED_L + self.MAX_SPEED_R)/2        
         if difference > threshold:
