@@ -21,6 +21,9 @@ class Mapping(py_trees.behaviour.Behaviour):
         self.world_map = self.blackboard.read('world_map')
         self.world2map = self.blackboard.read('world2map')
 
+    def initialise(self):
+        print("Mapping initialised")
+
     def update(self):
         self.hasrun = True
 
